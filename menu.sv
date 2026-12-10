@@ -444,4 +444,51 @@ zaparoo_bootstrap_video bootstrap_video (
 	.de_out(VGA_DE), .hs_out(VGA_HS), .vs_out(VGA_VS)
 );
 
+/////////////////////   CHIP ID   ///////////////////
+
+// FPGA chip ID for HPS software, at the base of the lightweight bridge
+// (0xff200000), with the register map of the ChipID core.
+chipid_system chipid
+(
+	.clk_clk             (H2F_LW_AXI_CLK),
+	.reset_reset_n       (~RESET),
+
+	.csr_axi_awid        (H2F_LW_AWID),
+	.csr_axi_awaddr      (H2F_LW_AWADDR),
+	.csr_axi_awlen       (H2F_LW_AWLEN),
+	.csr_axi_awsize      (H2F_LW_AWSIZE),
+	.csr_axi_awburst     (H2F_LW_AWBURST),
+	.csr_axi_awlock      (H2F_LW_AWLOCK),
+	.csr_axi_awcache     (H2F_LW_AWCACHE),
+	.csr_axi_awprot      (H2F_LW_AWPROT),
+	.csr_axi_awvalid     (H2F_LW_AWVALID),
+	.csr_axi_awready     (H2F_LW_AWREADY),
+	.csr_axi_wid         (H2F_LW_WID),
+	.csr_axi_wdata       (H2F_LW_WDATA),
+	.csr_axi_wstrb       (H2F_LW_WSTRB),
+	.csr_axi_wlast       (H2F_LW_WLAST),
+	.csr_axi_wvalid      (H2F_LW_WVALID),
+	.csr_axi_wready      (H2F_LW_WREADY),
+	.csr_axi_bid         (H2F_LW_BID),
+	.csr_axi_bresp       (H2F_LW_BRESP),
+	.csr_axi_bvalid      (H2F_LW_BVALID),
+	.csr_axi_bready      (H2F_LW_BREADY),
+	.csr_axi_arid        (H2F_LW_ARID),
+	.csr_axi_araddr      (H2F_LW_ARADDR),
+	.csr_axi_arlen       (H2F_LW_ARLEN),
+	.csr_axi_arsize      (H2F_LW_ARSIZE),
+	.csr_axi_arburst     (H2F_LW_ARBURST),
+	.csr_axi_arlock      (H2F_LW_ARLOCK),
+	.csr_axi_arcache     (H2F_LW_ARCACHE),
+	.csr_axi_arprot      (H2F_LW_ARPROT),
+	.csr_axi_arvalid     (H2F_LW_ARVALID),
+	.csr_axi_arready     (H2F_LW_ARREADY),
+	.csr_axi_rid         (H2F_LW_RID),
+	.csr_axi_rdata       (H2F_LW_RDATA),
+	.csr_axi_rresp       (H2F_LW_RRESP),
+	.csr_axi_rlast       (H2F_LW_RLAST),
+	.csr_axi_rvalid      (H2F_LW_RVALID),
+	.csr_axi_rready      (H2F_LW_RREADY)
+);
+
 endmodule

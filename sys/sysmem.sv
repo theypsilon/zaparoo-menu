@@ -39,7 +39,48 @@ module sysmem_lite
 	input          vbuf_read,
 	input  [127:0] vbuf_writedata,
 	input   [15:0] vbuf_byteenable,
-	input          vbuf_write
+	input          vbuf_write,
+
+	// Lightweight HPS-to-FPGA bridge (AXI3 master, 32-bit data, 21-bit addr,
+	// 12-bit ID). Drives the lwh2f hard block primitive; lets the rest of the
+	// design see /dev/mem 0xff200000 traffic from the HPS.
+	input          h2f_lw_axi_clk,
+	output  [11:0] h2f_lw_AWID,
+	output  [20:0] h2f_lw_AWADDR,
+	output   [3:0] h2f_lw_AWLEN,
+	output   [2:0] h2f_lw_AWSIZE,
+	output   [1:0] h2f_lw_AWBURST,
+	output   [1:0] h2f_lw_AWLOCK,
+	output   [3:0] h2f_lw_AWCACHE,
+	output   [2:0] h2f_lw_AWPROT,
+	output         h2f_lw_AWVALID,
+	input          h2f_lw_AWREADY,
+	output  [11:0] h2f_lw_WID,
+	output  [31:0] h2f_lw_WDATA,
+	output   [3:0] h2f_lw_WSTRB,
+	output         h2f_lw_WLAST,
+	output         h2f_lw_WVALID,
+	input          h2f_lw_WREADY,
+	input   [11:0] h2f_lw_BID,
+	input    [1:0] h2f_lw_BRESP,
+	input          h2f_lw_BVALID,
+	output         h2f_lw_BREADY,
+	output  [11:0] h2f_lw_ARID,
+	output  [20:0] h2f_lw_ARADDR,
+	output   [3:0] h2f_lw_ARLEN,
+	output   [2:0] h2f_lw_ARSIZE,
+	output   [1:0] h2f_lw_ARBURST,
+	output   [1:0] h2f_lw_ARLOCK,
+	output   [3:0] h2f_lw_ARCACHE,
+	output   [2:0] h2f_lw_ARPROT,
+	output         h2f_lw_ARVALID,
+	input          h2f_lw_ARREADY,
+	input   [11:0] h2f_lw_RID,
+	input   [31:0] h2f_lw_RDATA,
+	input    [1:0] h2f_lw_RRESP,
+	input          h2f_lw_RLAST,
+	input          h2f_lw_RVALID,
+	output         h2f_lw_RREADY
 );
 
 assign reset_out = ~init_reset_n | ~hps_h2f_reset_n | reset_core_req;
@@ -219,7 +260,45 @@ sysmem_HPS_fpga_interfaces fpga_interfaces (
 	.f2h_sdram2_READ          (f2h_ram2_read),
 	.f2h_sdram2_WRITEDATA     (f2h_ram2_writedata),
 	.f2h_sdram2_BYTEENABLE    (f2h_ram2_byteenable),
-	.f2h_sdram2_WRITE         (f2h_ram2_write)
+	.f2h_sdram2_WRITE         (f2h_ram2_write),
+
+	.h2f_lw_axi_clk           (h2f_lw_axi_clk),
+	.h2f_lw_AWID              (h2f_lw_AWID),
+	.h2f_lw_AWADDR            (h2f_lw_AWADDR),
+	.h2f_lw_AWLEN             (h2f_lw_AWLEN),
+	.h2f_lw_AWSIZE            (h2f_lw_AWSIZE),
+	.h2f_lw_AWBURST           (h2f_lw_AWBURST),
+	.h2f_lw_AWLOCK            (h2f_lw_AWLOCK),
+	.h2f_lw_AWCACHE           (h2f_lw_AWCACHE),
+	.h2f_lw_AWPROT            (h2f_lw_AWPROT),
+	.h2f_lw_AWVALID           (h2f_lw_AWVALID),
+	.h2f_lw_AWREADY           (h2f_lw_AWREADY),
+	.h2f_lw_WID               (h2f_lw_WID),
+	.h2f_lw_WDATA             (h2f_lw_WDATA),
+	.h2f_lw_WSTRB             (h2f_lw_WSTRB),
+	.h2f_lw_WLAST             (h2f_lw_WLAST),
+	.h2f_lw_WVALID            (h2f_lw_WVALID),
+	.h2f_lw_WREADY            (h2f_lw_WREADY),
+	.h2f_lw_BID               (h2f_lw_BID),
+	.h2f_lw_BRESP             (h2f_lw_BRESP),
+	.h2f_lw_BVALID            (h2f_lw_BVALID),
+	.h2f_lw_BREADY            (h2f_lw_BREADY),
+	.h2f_lw_ARID              (h2f_lw_ARID),
+	.h2f_lw_ARADDR            (h2f_lw_ARADDR),
+	.h2f_lw_ARLEN             (h2f_lw_ARLEN),
+	.h2f_lw_ARSIZE            (h2f_lw_ARSIZE),
+	.h2f_lw_ARBURST           (h2f_lw_ARBURST),
+	.h2f_lw_ARLOCK            (h2f_lw_ARLOCK),
+	.h2f_lw_ARCACHE           (h2f_lw_ARCACHE),
+	.h2f_lw_ARPROT            (h2f_lw_ARPROT),
+	.h2f_lw_ARVALID           (h2f_lw_ARVALID),
+	.h2f_lw_ARREADY           (h2f_lw_ARREADY),
+	.h2f_lw_RID               (h2f_lw_RID),
+	.h2f_lw_RDATA             (h2f_lw_RDATA),
+	.h2f_lw_RRESP             (h2f_lw_RRESP),
+	.h2f_lw_RLAST             (h2f_lw_RLAST),
+	.h2f_lw_RVALID            (h2f_lw_RVALID),
+	.h2f_lw_RREADY            (h2f_lw_RREADY)
 );
 
 wire hps_h2f_reset_n;
@@ -293,6 +372,46 @@ module sysmem_HPS_fpga_interfaces
 
 	// f2h_sdram2_clock
 	,input wire [1 - 1 : 0 ] f2h_sdram2_clk
+
+	// h2f_lw_axi_clock
+	,input wire [1 - 1 : 0 ] h2f_lw_axi_clk
+	// h2f_lw_axi_master
+	,output wire [12 - 1 : 0 ] h2f_lw_AWID
+	,output wire [21 - 1 : 0 ] h2f_lw_AWADDR
+	,output wire [4 - 1 : 0 ] h2f_lw_AWLEN
+	,output wire [3 - 1 : 0 ] h2f_lw_AWSIZE
+	,output wire [2 - 1 : 0 ] h2f_lw_AWBURST
+	,output wire [2 - 1 : 0 ] h2f_lw_AWLOCK
+	,output wire [4 - 1 : 0 ] h2f_lw_AWCACHE
+	,output wire [3 - 1 : 0 ] h2f_lw_AWPROT
+	,output wire [1 - 1 : 0 ] h2f_lw_AWVALID
+	,input  wire [1 - 1 : 0 ] h2f_lw_AWREADY
+	,output wire [12 - 1 : 0 ] h2f_lw_WID
+	,output wire [32 - 1 : 0 ] h2f_lw_WDATA
+	,output wire [4 - 1 : 0 ] h2f_lw_WSTRB
+	,output wire [1 - 1 : 0 ] h2f_lw_WLAST
+	,output wire [1 - 1 : 0 ] h2f_lw_WVALID
+	,input  wire [1 - 1 : 0 ] h2f_lw_WREADY
+	,input  wire [12 - 1 : 0 ] h2f_lw_BID
+	,input  wire [2 - 1 : 0 ] h2f_lw_BRESP
+	,input  wire [1 - 1 : 0 ] h2f_lw_BVALID
+	,output wire [1 - 1 : 0 ] h2f_lw_BREADY
+	,output wire [12 - 1 : 0 ] h2f_lw_ARID
+	,output wire [21 - 1 : 0 ] h2f_lw_ARADDR
+	,output wire [4 - 1 : 0 ] h2f_lw_ARLEN
+	,output wire [3 - 1 : 0 ] h2f_lw_ARSIZE
+	,output wire [2 - 1 : 0 ] h2f_lw_ARBURST
+	,output wire [2 - 1 : 0 ] h2f_lw_ARLOCK
+	,output wire [4 - 1 : 0 ] h2f_lw_ARCACHE
+	,output wire [3 - 1 : 0 ] h2f_lw_ARPROT
+	,output wire [1 - 1 : 0 ] h2f_lw_ARVALID
+	,input  wire [1 - 1 : 0 ] h2f_lw_ARREADY
+	,input  wire [12 - 1 : 0 ] h2f_lw_RID
+	,input  wire [32 - 1 : 0 ] h2f_lw_RDATA
+	,input  wire [2 - 1 : 0 ] h2f_lw_RRESP
+	,input  wire [1 - 1 : 0 ] h2f_lw_RLAST
+	,input  wire [1 - 1 : 0 ] h2f_lw_RVALID
+	,output wire [1 - 1 : 0 ] h2f_lw_RREADY
 );
 
 
@@ -391,6 +510,121 @@ cyclonev_hps_interface_boot_from_fpga boot_from_fpga(
 cyclonev_hps_interface_fpga2hps fpga2hps(
  .port_size_config({
     2'b11 // 1:0
+  })
+);
+
+
+cyclonev_hps_interface_hps2fpga_light_weight hps2fpga_light_weight(
+ .arsize({
+    h2f_lw_ARSIZE[2:0] // 2:0
+  })
+,.wvalid({
+    h2f_lw_WVALID[0:0] // 0:0
+  })
+,.rlast({
+    h2f_lw_RLAST[0:0] // 0:0
+  })
+,.clk({
+    h2f_lw_axi_clk[0:0] // 0:0
+  })
+,.rresp({
+    h2f_lw_RRESP[1:0] // 1:0
+  })
+,.arready({
+    h2f_lw_ARREADY[0:0] // 0:0
+  })
+,.arprot({
+    h2f_lw_ARPROT[2:0] // 2:0
+  })
+,.araddr({
+    h2f_lw_ARADDR[20:0] // 20:0
+  })
+,.bvalid({
+    h2f_lw_BVALID[0:0] // 0:0
+  })
+,.arid({
+    h2f_lw_ARID[11:0] // 11:0
+  })
+,.bid({
+    h2f_lw_BID[11:0] // 11:0
+  })
+,.arburst({
+    h2f_lw_ARBURST[1:0] // 1:0
+  })
+,.arcache({
+    h2f_lw_ARCACHE[3:0] // 3:0
+  })
+,.awvalid({
+    h2f_lw_AWVALID[0:0] // 0:0
+  })
+,.wdata({
+    h2f_lw_WDATA[31:0] // 31:0
+  })
+,.rid({
+    h2f_lw_RID[11:0] // 11:0
+  })
+,.rvalid({
+    h2f_lw_RVALID[0:0] // 0:0
+  })
+,.wready({
+    h2f_lw_WREADY[0:0] // 0:0
+  })
+,.awlock({
+    h2f_lw_AWLOCK[1:0] // 1:0
+  })
+,.bresp({
+    h2f_lw_BRESP[1:0] // 1:0
+  })
+,.arlen({
+    h2f_lw_ARLEN[3:0] // 3:0
+  })
+,.awsize({
+    h2f_lw_AWSIZE[2:0] // 2:0
+  })
+,.awlen({
+    h2f_lw_AWLEN[3:0] // 3:0
+  })
+,.bready({
+    h2f_lw_BREADY[0:0] // 0:0
+  })
+,.awid({
+    h2f_lw_AWID[11:0] // 11:0
+  })
+,.rdata({
+    h2f_lw_RDATA[31:0] // 31:0
+  })
+,.awready({
+    h2f_lw_AWREADY[0:0] // 0:0
+  })
+,.arvalid({
+    h2f_lw_ARVALID[0:0] // 0:0
+  })
+,.wlast({
+    h2f_lw_WLAST[0:0] // 0:0
+  })
+,.awprot({
+    h2f_lw_AWPROT[2:0] // 2:0
+  })
+,.awaddr({
+    h2f_lw_AWADDR[20:0] // 20:0
+  })
+,.wid({
+    h2f_lw_WID[11:0] // 11:0
+  })
+,.awcache({
+    h2f_lw_AWCACHE[3:0] // 3:0
+  })
+,.arlock({
+    h2f_lw_ARLOCK[1:0] // 1:0
+  })
+,.awburst({
+    h2f_lw_AWBURST[1:0] // 1:0
+  })
+,.rready({
+    h2f_lw_RREADY[0:0] // 0:0
+  })
+,.wstrb({
+    h2f_lw_WSTRB[3:0] // 3:0
   })
 );
 

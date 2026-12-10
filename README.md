@@ -27,6 +27,26 @@ feeds a 31 kHz-only monitor, set `vga_scaler=1` in MiSTer.ini instead.
 * **F11** - Bluetooth Pairing Script
 * **F12** - Recent Cores
 
+## FPGA chip ID (this fork)
+
+HPS software reads the FPGA's 64-bit unique chip ID at physical address
+`0xff200000`, the base of the lightweight HPS-to-FPGA bridge, through the same
+registers as the ChipID utility core, so one reader works with both. Registers
+are 32-bit little-endian words:
+
+| Offset | Name | Value |
+| --- | --- | --- |
+| `0x00` | `MAGIC` | `0x43484944` (`CHID`) |
+| `0x04` | `VERSION` | `0x00010000` |
+| `0x08` | `STATUS` | bit 0 `READY`, bit 1 `ERROR` |
+| `0x0c` | `ID_LO` | low 32 bits of the chip ID, 0 until `READY` |
+| `0x10` | `ID_HI` | high 32 bits of the chip ID, 0 until `READY` |
+| `0x14` | `ID_XOR` | `ID_LO ^ ID_HI ^ MAGIC`, 0 until `READY` |
+| `0x18` | `BUILD_ID` | `0x00000000` |
+
+`0x1c` reads 0, and writes to it, which blank the ChipID core's own screen, do
+nothing here. The HDL in `rtl/chipid/` is the ChipID core's, unchanged.
+
 ## RTL tests
 
 Install Icarus Verilog 12 and GNU coreutils, then run `sh tb/run.sh` from the

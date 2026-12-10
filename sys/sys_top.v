@@ -683,6 +683,46 @@ end
 wire reset;
 wire clk_100m;
 
+// Lightweight HPS-to-FPGA bridge: HPS-side master signals routed out of
+// sysmem and into the core (emu) so the core can expose Avalon/AXI slaves
+// behind /dev/mem 0xff200000.
+wire [11:0] h2f_lw_AWID;
+wire [20:0] h2f_lw_AWADDR;
+wire  [3:0] h2f_lw_AWLEN;
+wire  [2:0] h2f_lw_AWSIZE;
+wire  [1:0] h2f_lw_AWBURST;
+wire  [1:0] h2f_lw_AWLOCK;
+wire  [3:0] h2f_lw_AWCACHE;
+wire  [2:0] h2f_lw_AWPROT;
+wire        h2f_lw_AWVALID;
+wire        h2f_lw_AWREADY;
+wire [11:0] h2f_lw_WID;
+wire [31:0] h2f_lw_WDATA;
+wire  [3:0] h2f_lw_WSTRB;
+wire        h2f_lw_WLAST;
+wire        h2f_lw_WVALID;
+wire        h2f_lw_WREADY;
+wire [11:0] h2f_lw_BID;
+wire  [1:0] h2f_lw_BRESP;
+wire        h2f_lw_BVALID;
+wire        h2f_lw_BREADY;
+wire [11:0] h2f_lw_ARID;
+wire [20:0] h2f_lw_ARADDR;
+wire  [3:0] h2f_lw_ARLEN;
+wire  [2:0] h2f_lw_ARSIZE;
+wire  [1:0] h2f_lw_ARBURST;
+wire  [1:0] h2f_lw_ARLOCK;
+wire  [3:0] h2f_lw_ARCACHE;
+wire  [2:0] h2f_lw_ARPROT;
+wire        h2f_lw_ARVALID;
+wire        h2f_lw_ARREADY;
+wire [11:0] h2f_lw_RID;
+wire [31:0] h2f_lw_RDATA;
+wire  [1:0] h2f_lw_RRESP;
+wire        h2f_lw_RLAST;
+wire        h2f_lw_RVALID;
+wire        h2f_lw_RREADY;
+
 sysmem_lite sysmem
 (
 	//Reset/Clock
@@ -728,7 +768,45 @@ sysmem_lite sysmem
 	.vbuf_write(vbuf_write),
 	.vbuf_readdata(vbuf_readdata),
 	.vbuf_readdatavalid(vbuf_readdatavalid),
-	.vbuf_read(vbuf_read)
+	.vbuf_read(vbuf_read),
+
+	.h2f_lw_axi_clk(clk_100m),
+	.h2f_lw_AWID(h2f_lw_AWID),
+	.h2f_lw_AWADDR(h2f_lw_AWADDR),
+	.h2f_lw_AWLEN(h2f_lw_AWLEN),
+	.h2f_lw_AWSIZE(h2f_lw_AWSIZE),
+	.h2f_lw_AWBURST(h2f_lw_AWBURST),
+	.h2f_lw_AWLOCK(h2f_lw_AWLOCK),
+	.h2f_lw_AWCACHE(h2f_lw_AWCACHE),
+	.h2f_lw_AWPROT(h2f_lw_AWPROT),
+	.h2f_lw_AWVALID(h2f_lw_AWVALID),
+	.h2f_lw_AWREADY(h2f_lw_AWREADY),
+	.h2f_lw_WID(h2f_lw_WID),
+	.h2f_lw_WDATA(h2f_lw_WDATA),
+	.h2f_lw_WSTRB(h2f_lw_WSTRB),
+	.h2f_lw_WLAST(h2f_lw_WLAST),
+	.h2f_lw_WVALID(h2f_lw_WVALID),
+	.h2f_lw_WREADY(h2f_lw_WREADY),
+	.h2f_lw_BID(h2f_lw_BID),
+	.h2f_lw_BRESP(h2f_lw_BRESP),
+	.h2f_lw_BVALID(h2f_lw_BVALID),
+	.h2f_lw_BREADY(h2f_lw_BREADY),
+	.h2f_lw_ARID(h2f_lw_ARID),
+	.h2f_lw_ARADDR(h2f_lw_ARADDR),
+	.h2f_lw_ARLEN(h2f_lw_ARLEN),
+	.h2f_lw_ARSIZE(h2f_lw_ARSIZE),
+	.h2f_lw_ARBURST(h2f_lw_ARBURST),
+	.h2f_lw_ARLOCK(h2f_lw_ARLOCK),
+	.h2f_lw_ARCACHE(h2f_lw_ARCACHE),
+	.h2f_lw_ARPROT(h2f_lw_ARPROT),
+	.h2f_lw_ARVALID(h2f_lw_ARVALID),
+	.h2f_lw_ARREADY(h2f_lw_ARREADY),
+	.h2f_lw_RID(h2f_lw_RID),
+	.h2f_lw_RDATA(h2f_lw_RDATA),
+	.h2f_lw_RRESP(h2f_lw_RRESP),
+	.h2f_lw_RLAST(h2f_lw_RLAST),
+	.h2f_lw_RVALID(h2f_lw_RVALID),
+	.h2f_lw_RREADY(h2f_lw_RREADY)
 );
 
 wire [28:0] ram2_address;
@@ -1998,7 +2076,45 @@ emu emu
 	.UART_DSR(uart_dtr),
 
 	.USER_OUT(user_out),
-	.USER_IN(user_in)
+	.USER_IN(user_in),
+
+	.H2F_LW_AXI_CLK(clk_100m),
+	.H2F_LW_AWID(h2f_lw_AWID),
+	.H2F_LW_AWADDR(h2f_lw_AWADDR),
+	.H2F_LW_AWLEN(h2f_lw_AWLEN),
+	.H2F_LW_AWSIZE(h2f_lw_AWSIZE),
+	.H2F_LW_AWBURST(h2f_lw_AWBURST),
+	.H2F_LW_AWLOCK(h2f_lw_AWLOCK),
+	.H2F_LW_AWCACHE(h2f_lw_AWCACHE),
+	.H2F_LW_AWPROT(h2f_lw_AWPROT),
+	.H2F_LW_AWVALID(h2f_lw_AWVALID),
+	.H2F_LW_AWREADY(h2f_lw_AWREADY),
+	.H2F_LW_WID(h2f_lw_WID),
+	.H2F_LW_WDATA(h2f_lw_WDATA),
+	.H2F_LW_WSTRB(h2f_lw_WSTRB),
+	.H2F_LW_WLAST(h2f_lw_WLAST),
+	.H2F_LW_WVALID(h2f_lw_WVALID),
+	.H2F_LW_WREADY(h2f_lw_WREADY),
+	.H2F_LW_BID(h2f_lw_BID),
+	.H2F_LW_BRESP(h2f_lw_BRESP),
+	.H2F_LW_BVALID(h2f_lw_BVALID),
+	.H2F_LW_BREADY(h2f_lw_BREADY),
+	.H2F_LW_ARID(h2f_lw_ARID),
+	.H2F_LW_ARADDR(h2f_lw_ARADDR),
+	.H2F_LW_ARLEN(h2f_lw_ARLEN),
+	.H2F_LW_ARSIZE(h2f_lw_ARSIZE),
+	.H2F_LW_ARBURST(h2f_lw_ARBURST),
+	.H2F_LW_ARLOCK(h2f_lw_ARLOCK),
+	.H2F_LW_ARCACHE(h2f_lw_ARCACHE),
+	.H2F_LW_ARPROT(h2f_lw_ARPROT),
+	.H2F_LW_ARVALID(h2f_lw_ARVALID),
+	.H2F_LW_ARREADY(h2f_lw_ARREADY),
+	.H2F_LW_RID(h2f_lw_RID),
+	.H2F_LW_RDATA(h2f_lw_RDATA),
+	.H2F_LW_RRESP(h2f_lw_RRESP),
+	.H2F_LW_RLAST(h2f_lw_RLAST),
+	.H2F_LW_RVALID(h2f_lw_RVALID),
+	.H2F_LW_RREADY(h2f_lw_RREADY)
 );
 
 endmodule

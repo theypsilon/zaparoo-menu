@@ -1,4 +1,5 @@
 set_global_assignment -name QIP_FILE rtl/pll_video54.qip
+set_global_assignment -name QIP_FILE rtl/chipid/chipid.qip
 set_global_assignment -name SDC_FILE menu.sdc
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/sdram.sv
 set_global_assignment -name VERILOG_FILE rtl/lfsr.v
